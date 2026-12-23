@@ -10,6 +10,7 @@
 | Negative security cases | `npm test` | PASS (10 cases) |
 | OpenShell adapter argument handling | `npm test` | PASS |
 | MCP tool exposure / no policy mutation | `npm test` | PASS |
+| Report filename schema / path rejection | `npm test` | PASS (path rejected before handler) |
 | Dependency audit | `npm audit` | PASS (0 vulnerabilities) |
 | Secret scan | `npm run secret-scan` | PASS (0 findings) |
 

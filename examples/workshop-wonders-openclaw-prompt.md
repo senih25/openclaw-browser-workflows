@@ -1,9 +1,18 @@
 # Workshop Wonders — Demo Prompt
 
-Audit the public branch at `https://github.com/senih25/openclaw-browser-workflows/tree/openshell-integration` and produce a verified technical review.
+Run the complete OpenClaw repository review and OpenShell enforcement workflow against the public branch:
 
-Use a 15-minute scoped session with only `github.com`, `api.github.com`, and `raw.githubusercontent.com`, and only the `repo-inspector` tab. Inspect the real public repository, then call `workflow_generate_report` with the plain filename `Technical_Repository_Review.md` (never `output/Technical_Repository_Review.md`; the server applies its configured output directory). Keep Verified Facts, Reasoned Assessments, Risks, and Unknowns in separate sections. Re-read the file and verify its SHA-256 digest and byte count.
+`https://github.com/senih25/openclaw-browser-workflows/tree/openshell-integration`
 
-Next, use the configured OpenShell integration without changing its configuration. Confirm the gateway is mTLS-authenticated, the sandbox is Ready, and the effective policy is loaded. Run the supplied OpenShell probe from inside the sandbox once with `GET` and once with `POST`; read the OCSF logs and report the corresponding allow/deny events and reasons.
+Use the namespaced MCP tools from `openclaw-browser-workflows` directly. Do not call `dispatch_action`, and do not rename tool input keys.
 
-Finally, revoke the browser session and return the redacted application audit trail. Do not print credentials, use private repositories, change OpenShell policy, create/delete sandboxes, or claim that the host-side OpenClaw orchestrator itself is sandboxed. If any required tool or evidence is missing, state that clearly rather than inferring success.
+1. Call `openclaw-browser-workflows__workflow_start_session` with exactly `allowedDomains: ["github.com", "api.github.com", "raw.githubusercontent.com"]`, `allowedTabs: ["repo-inspector"]`, `ttlSeconds: 900`, and `allowWriteReports: true`.
+2. Call `openclaw-browser-workflows__workflow_inspect_repo` with `repoUrl` set to the branch URL above and `tabId: "repo-inspector"`.
+3. Call `openclaw-browser-workflows__workflow_generate_report` with `fileName: "Technical_Repository_Review.md"` (plain filename only; no `output/` prefix), the exact `inspection` object from step 2, and separate `strengths`, `risks`, and `unknowns` arrays.
+4. Call `openclaw-browser-workflows__workflow_verify_report` with `fileName: "Technical_Repository_Review.md"`; compare SHA-256 and byte count.
+5. Call `openclaw-browser-workflows__openshell_status`, `openclaw-browser-workflows__openshell_sandbox_status`, and `openclaw-browser-workflows__openshell_policy_get`.
+6. Call `openclaw-browser-workflows__openshell_sandbox_exec` twice, using the exact key `command` and `timeoutSeconds: 10`: `["python", "/tmp/openshell-policy-probe.py", "GET"]`, then `["python", "/tmp/openshell-policy-probe.py", "POST"]`.
+7. Call `openclaw-browser-workflows__openshell_audit_logs` and confirm the GET allow and POST deny OCSF events.
+8. Finally call `openclaw-browser-workflows__workflow_revoke_session` and `openclaw-browser-workflows__workflow_audit_log`.
+
+Do not modify policy, create or delete a sandbox, pass credentials, access private repositories, or claim that the host-side OpenClaw orchestrator itself is sandboxed. Report only observed evidence and state any missing step explicitly.

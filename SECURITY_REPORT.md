@@ -4,7 +4,7 @@
 
 - **Fail-closed default:** browser and repository actions require an active, time-bounded session.
 - **Explicit allowlists:** HTTPS-only URLs, domain allowlists, and tab allowlists are checked before every browser action.
-- **Least-privilege writes:** report writing defaults to disabled and is confined to plain filenames inside the designated output directory.
+- **Least-privilege writes:** report writing defaults to disabled; the MCP schema accepts plain Markdown filenames only, and the path policy confines writes to the designated output directory.
 - **Credential redaction:** `Bearer`, GitHub token prefixes, `sk-` tokens, cookies, and authorization headers are redacted from tool results, generated reports, and audit entries.
 - **Integrity verification:** generated reports are re-read and checked using SHA-256 and byte count.
 - **Revocation:** the active session can be explicitly revoked; subsequent browser actions fail closed.
