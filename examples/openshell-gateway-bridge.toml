@@ -1,0 +1,11 @@
+[openshell]
+version = 2
+
+[openshell.gateway]
+compute_driver = "docker"
+
+[openshell.drivers.docker]
+# Use bridge mode for Docker Desktop/WSL2 when the supervisor cannot reach a
+# loopback-only gateway from Docker host networking.
+supervisor_network_mode = "bridge"
+grpc_endpoint = "https://host.docker.internal:17670"

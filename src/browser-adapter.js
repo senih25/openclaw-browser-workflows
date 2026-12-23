@@ -86,6 +86,16 @@ export class BrowserAdapter {
       throw new PolicyError("ERR_INVALID_ARGUMENT", "Repository URL must be https://github.com/<owner>/<repo>");
     }
     const slug = `${parts[0]}/${parts[1]}`;
+    let requestedRef = null;
+    if (parts[2] === "tree") {
+      if (parts.length !== 4 || !parts[3]) {
+        throw new PolicyError("ERR_INVALID_ARGUMENT", "Branch inspection URL must be https://github.com/<owner>/<repo>/tree/<branch>");
+      }
+      requestedRef = decodeURIComponent(parts[3]);
+      if (requestedRef.includes("..") || !/^[A-Za-z0-9._-]{1,100}$/.test(requestedRef)) {
+        throw new PolicyError("ERR_INVALID_ARGUMENT", "Branch name contains unsupported characters.");
+      }
+    }
 
     if (this.mode === "mock" || MOCK_REPOS[slug]) {
       const mock = MOCK_REPOS[slug] || MOCK_REPOS["openclaw/openclaw-sample"];
@@ -115,13 +125,14 @@ export class BrowserAdapter {
       throw new Error(`GitHub API error ${metaRes.status} for ${slug}`);
     }
     const meta = await metaRes.json();
+    const targetRef = requestedRef || meta.default_branch;
 
-    const treeRes = await this.fetchFn(`${apiBase}/git/trees/${meta.default_branch}?recursive=1`, { headers });
+    const treeRes = await this.fetchFn(`${apiBase}/git/trees/${encodeURIComponent(targetRef)}?recursive=1`, { headers });
     const treeJson = treeRes.ok ? await treeRes.json() : { tree: [] };
     const paths = (treeJson.tree || []).map((t) => t.path).slice(0, 120);
 
     const readmeRes = await this.fetchFn(
-      `https://raw.githubusercontent.com/${slug}/${meta.default_branch}/README.md`,
+      `https://raw.githubusercontent.com/${slug}/${encodeURIComponent(targetRef)}/README.md`,
       { headers }
     );
     const readmeText = readmeRes.ok ? await readmeRes.text() : "";
@@ -129,7 +140,7 @@ export class BrowserAdapter {
     let dependencies = {};
     if (paths.includes("package.json")) {
       const pkgRes = await this.fetchFn(
-        `https://raw.githubusercontent.com/${slug}/${meta.default_branch}/package.json`,
+        `https://raw.githubusercontent.com/${slug}/${encodeURIComponent(targetRef)}/package.json`,
         { headers }
       );
       if (pkgRes.ok) {
@@ -141,9 +152,9 @@ export class BrowserAdapter {
     return {
       source: "public_github",
       slug,
-      url: meta.html_url,
+      url: requestedRef ? `https://github.com/${slug}/tree/${encodeURIComponent(targetRef)}` : (meta.html_url || `https://github.com/${slug}`),
       description: meta.description || "",
-      defaultBranch: meta.default_branch,
+      defaultBranch: targetRef,
       languages: meta.language ? [meta.language] : [],
       dependencies,
       tree: paths,

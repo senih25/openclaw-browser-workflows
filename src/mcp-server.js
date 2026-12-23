@@ -12,10 +12,11 @@ function jsonContent(obj) {
 export function createWorkflowServer({
   policy = new SecurityPolicy(),
   adapter = new BrowserAdapter(),
+  openShellAdapter = null,
 } = {}) {
   const server = new McpServer({
     name: "openclaw-browser-workflows",
-    version: "1.0.0",
+    version: "1.1.0",
   });
 
   server.tool(
@@ -59,7 +60,7 @@ export function createWorkflowServer({
 
   server.tool(
     "workflow_inspect_repo",
-    "Inspect a public GitHub repository's README, directory tree, languages, dependencies, tests, and CI configuration.",
+    "Inspect a public GitHub repository's README, directory tree, languages, dependencies, tests, and CI configuration. A /tree/<branch> URL inspects that branch.",
     {
       repoUrl: z.string().url(),
       tabId: z.string().optional().default("repo-inspector"),
@@ -73,9 +74,9 @@ export function createWorkflowServer({
 
   server.tool(
     "workflow_generate_report",
-    "Generate Technical_Repository_Review.md in the designated output directory (requires allowWriteReports=true).",
+    "Generate a Markdown report in the designated output directory (requires allowWriteReports=true). Pass a plain filename only; do not include output/ or any path.",
     {
-      fileName: z.string().optional().default("Technical_Repository_Review.md"),
+      fileName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,118}[.]md$/i).describe("Plain Markdown filename only; no directory path.").optional().default("Technical_Repository_Review.md"),
       inspection: z.object({
         slug: z.string(),
         url: z.string(),
@@ -83,7 +84,7 @@ export function createWorkflowServer({
         description: z.string().optional().default(""),
         defaultBranch: z.string().optional().default("main"),
         languages: z.array(z.string()).optional().default([]),
-        dependencies: z.record(z.string()).optional().default({}),
+        dependencies: z.record(z.string(), z.string()).optional().default({}),
         tree: z.array(z.string()).optional().default([]),
         tests: z.array(z.string()).optional().default([]),
       }),
@@ -166,5 +167,52 @@ export function createWorkflowServer({
     async () => jsonContent(policy.revokeSession())
   );
 
-  return { server, policy, adapter };
+  if (openShellAdapter) {
+    server.tool(
+      "openshell_status",
+      "Read the OpenShell gateway connection and mTLS authentication status.",
+      {},
+      async () => jsonContent(await openShellAdapter.status())
+    );
+
+    server.tool(
+      "openshell_sandbox_status",
+      "Read the configured OpenShell sandbox phase, readiness, and active policy revision.",
+      {},
+      async () => jsonContent(await openShellAdapter.sandboxStatus())
+    );
+
+    server.tool(
+      "openshell_sandbox_exec",
+      "Run an argument-vector command inside the preconfigured OpenShell sandbox. Commands are not run through a host shell; OpenShell enforces the sandbox policy. This tool cannot create sandboxes or change policy.",
+      {
+        command: z.array(z.string().min(1).max(2_048)).min(1).max(16),
+        timeoutSeconds: z.number().int().min(1).max(60).optional().default(20),
+      },
+      async ({ command, timeoutSeconds }) => jsonContent({
+        sandbox: openShellAdapter.sandboxName,
+        executable: command[0].split(/[\\\\/]/).pop(),
+        ...(await openShellAdapter.execute(command, timeoutSeconds)),
+      })
+    );
+
+    server.tool(
+      "openshell_policy_get",
+      "Read the full effective OpenShell policy for the configured sandbox. Policy mutation is deliberately not exposed to the agent.",
+      {},
+      async () => jsonContent(await openShellAdapter.policy())
+    );
+
+    server.tool(
+      "openshell_audit_logs",
+      "Read recent OpenShell sandbox enforcement and audit events. This is read-only.",
+      {
+        since: z.string().optional().default("5m"),
+        limit: z.number().int().min(1).max(200).optional().default(80),
+      },
+      async ({ since, limit }) => jsonContent(await openShellAdapter.logs({ since, limit }))
+    );
+  }
+
+  return { server, policy, adapter, openShellAdapter };
 }

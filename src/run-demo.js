@@ -6,12 +6,12 @@ import { BrowserAdapter } from "./browser-adapter.js";
 import { createWorkflowServer } from "./mcp-server.js";
 
 async function runDemo() {
-  const outputDir = path.resolve("output");
+  const outputDir = path.resolve(process.env.OPENCLAW_OUTPUT_DIR || "output");
   const policy = new SecurityPolicy({ outputDir });
   const adapter = new BrowserAdapter({ mode: "mock" });
   const { server } = createWorkflowServer({ policy, adapter });
 
-  const client = new Client({ name: "openclaw-orchestrator", version: "1.0.0" });
+  const client = new Client({ name: "openclaw-orchestrator", version: "1.1.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
 

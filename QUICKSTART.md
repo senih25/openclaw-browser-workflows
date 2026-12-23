@@ -1,12 +1,16 @@
 # Quickstart
 
-Run all checks and execute the end-to-end demo workflow in under 10 seconds:
+Run the local checks and deterministic workflow:
 
 ```bash
+npm ci
 npm run lint
 npm test
 npm run demo
 npm run secret-scan
+npm audit
 ```
 
-To connect OpenClaw to the `stdio` MCP server, copy `examples/openclaw.mcp.json` into your OpenClaw configuration and load `workflows/openclaw-repo-audit.SKILL.md`.
+To register the stdio server with OpenClaw, use the `openclaw mcp add` command in [INSTALLATION.md](INSTALLATION.md). The `examples/openclaw.mcp.json` file is a generic stdio MCP-client example, not a drop-in replacement for the current OpenClaw CLI's `mcp.servers` configuration.
+
+To enable NVIDIA OpenShell command execution from OpenClaw, prepare the gateway, sandbox, and read-only policy first, then follow [OPENSHELL.md](OPENSHELL.md). OpenShell remains opt-in; the browser workflow works without it.
