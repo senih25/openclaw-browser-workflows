@@ -88,6 +88,8 @@ test("OpenShell MCP tools are read-only apart from sandbox exec; policy mutation
     assert.ok(names.includes("openshell_sandbox_exec"));
     assert.ok(names.includes("openshell_policy_get"));
     assert.ok(names.includes("openshell_audit_logs"));
+    const reportTool = listed.tools.find((tool) => tool.name === "workflow_generate_report");
+    assert.equal(reportTool.inputSchema.properties.fileName.pattern.includes("[.]md"), true);
     assert.equal(names.includes("openshell_policy_update"), false);
     assert.equal(names.includes("openshell_sandbox_create"), false);
 

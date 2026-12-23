@@ -74,9 +74,9 @@ export function createWorkflowServer({
 
   server.tool(
     "workflow_generate_report",
-    "Generate Technical_Repository_Review.md in the designated output directory (requires allowWriteReports=true).",
+    "Generate a Markdown report in the designated output directory (requires allowWriteReports=true). Pass a plain filename only; do not include output/ or any path.",
     {
-      fileName: z.string().optional().default("Technical_Repository_Review.md"),
+      fileName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,118}[.]md$/i).describe("Plain Markdown filename only; no directory path.").optional().default("Technical_Repository_Review.md"),
       inspection: z.object({
         slug: z.string(),
         url: z.string(),

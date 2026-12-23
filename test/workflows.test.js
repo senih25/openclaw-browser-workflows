@@ -176,7 +176,7 @@ test("Negative cases 1-10: fail-closed security, recovery, and redaction", async
         inspection: { slug: "a/b", url: "https://github.com/a/b", source: "mock" },
       },
     });
-    assertToolError(r10, /Only plain filenames inside the designated output directory/);
+    assertToolError(r10, /must match pattern.*at fileName/);
 
     // 9. Report verify/read failure when file does not exist
     const r9 = await env.client.callTool({

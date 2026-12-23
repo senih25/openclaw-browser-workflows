@@ -1,6 +1,6 @@
 # Demo Walkthrough
 
-The primary demonstration is **OpenClaw-Orchestrated Repository Research with Enforced Sandbox Egress**.
+The primary demonstration is **OpenClaw-Orchestrated Repository Research with Enforced Sandbox Egress**. The review target is the public `openshell-integration` branch: [repository branch](https://github.com/senih25/openclaw-browser-workflows/tree/openshell-integration). Use `fileName: "Technical_Repository_Review.md"` (plain filename only); the server places it under `outputDir`.
 
 ## Browser/repository workflow
 
