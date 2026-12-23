@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "openclaw-browser-workflows": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/openclaw-browser-workflows/src/index.js"
+      ],
+      "env": {
+        "OPENCLAW_BROWSER_MODE": "mock",
+        "OPENCLAW_OUTPUT_DIR": "./output"
+      }
+    }
+  }
+}
